@@ -29,6 +29,7 @@ public class MapGenerator : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] GameObject terBar;
+    [SerializeField] GameObject itemManagerUi;
     [SerializeField] Transform barParent;
     private List<TerritorySlider> sliders = new List<TerritorySlider>();
     //populating and its script
@@ -62,10 +63,21 @@ public class MapGenerator : MonoBehaviour
     {
         ads = levelData.ads;
 
-        //tutorial for the previews
+        //check if the item manager should be seen 
+        if (gameManager.itemManagerUnlock)
+        {
+            itemManagerUi.SetActive(true);
+        }
+        //tutorial for the previews, on the tutorial open it 
         if (levelData.tutoType != TutorialType.none && levelData.tutoType != TutorialType.handDrag)
         {
             tutoRef.SetTutorialType(levelData.tutoType, spawnedTerretories);
+
+            if(levelData.tutoType == TutorialType.item)
+            {
+                itemManagerUi.SetActive(true);
+                gameManager.itemManagerUnlock = true;
+            }
         }
 
         //Slider ui look for better eye
@@ -184,7 +196,10 @@ public class MapGenerator : MonoBehaviour
 
     }
 
+    public void OpenItemManager()
+    {
 
+    }
     bool PlayerAsAll()
     {
         if (spawnedTerretories.Count == 0)

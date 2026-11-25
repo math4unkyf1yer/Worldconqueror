@@ -17,14 +17,14 @@ MonoBehaviour:
   hasHazard: 1
   tutoType: 3
   Zones:
-  - Type: 0
-    Position: {x: -3, y: 0}
-    intensity: 1
-  - Type: 0
-    Position: {x: 0, y: 0}
+  - Type: 1
+    Position: {x: -3, y: 3}
     intensity: 1
   - Type: 1
-    Position: {x: 3.5, y: 0}
+    Position: {x: 0, y: -2}
+    intensity: 1
+  - Type: 1
+    Position: {x: 4.5, y: 0}
     intensity: 1
   terretories:
   - TerretoryID: 0

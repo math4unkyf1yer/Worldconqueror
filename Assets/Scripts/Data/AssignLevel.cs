@@ -20,6 +20,10 @@ public class AssignLevel : MonoBehaviour
     public TutorialManager tutorialMenu;
     public AudioManager audioManager;
     public bool customGame;
+
+    //if you can use items 
+    public bool itemManagerUnlock = false;
+
     public int levelCount = 0;
     private int coin = 20;
     private int Diamonds = 0;

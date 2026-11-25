@@ -71,6 +71,7 @@ public enum TutorialType
     slow,
     speed,
     damage,
+    item,
     newAssassin,
     newDwarf,
     newMage,

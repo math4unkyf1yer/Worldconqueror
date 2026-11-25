@@ -17,15 +17,15 @@ MonoBehaviour:
   hasHazard: 1
   tutoType: 0
   Zones:
+  - Type: 0
+    Position: {x: 3.5, y: 1.5}
+    intensity: 0.7
+  - Type: 0
+    Position: {x: -3.5, y: 1.5}
+    intensity: 0.7
   - Type: 1
-    Position: {x: -3.4, y: 2}
-    intensity: 0.6
-  - Type: 1
-    Position: {x: 3.4, y: 2}
-    intensity: 0.6
-  - Type: 1
-    Position: {x: 0, y: -1.6}
-    intensity: 0.6
+    Position: {x: 0, y: -1.7}
+    intensity: 0.7
   terretories:
   - TerretoryID: 0
     Type: 0

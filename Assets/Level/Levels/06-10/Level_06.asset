@@ -16,10 +16,7 @@ MonoBehaviour:
   enemyCount: 3
   hasHazard: 1
   tutoType: 0
-  Zones:
-  - Type: 0
-    Position: {x: 0, y: 0}
-    intensity: 0.4
+  Zones: []
   terretories:
   - TerretoryID: 0
     Type: 0
@@ -41,7 +38,7 @@ MonoBehaviour:
     StartingUnits: 0
     scale: 1
     populationRange: 1.73
-    position: {x: 3, y: 1.5}
+    position: {x: 2.55, y: 1.86}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.2
@@ -49,12 +46,25 @@ MonoBehaviour:
     effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
       movement reduction, allowing your territory to dominate the battlefield.'
   - TerretoryID: 2
-    Type: 0
+    Type: 1
     Owner: 0
     StartingUnits: 0
     scale: 1
     populationRange: 1.73
-    position: {x: 5, y: 0}
+    position: {x: -2.55, y: 1.86}
+    maxCapacity: 25
+    radiusSize: 1.1
+    productionRate: 1.2
+    radiusEffect: Cripple Radius
+    effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
+      movement reduction, allowing your territory to dominate the battlefield.'
+  - TerretoryID: 3
+    Type: 0
+    Owner: 0
+    StartingUnits: 0
+    scale: 1
+    populationRange: 1
+    position: {x: 6, y: 0}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -62,26 +72,13 @@ MonoBehaviour:
     effectDescription: "Health Buff: Within this territory\u2019s radius, troops
       are infused with Vigor, bolstering their vitality and allowing them to withstand
       far more damage."
-  - TerretoryID: 3
-    Type: 1
+  - TerretoryID: 4
+    Type: 0
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.73
-    position: {x: 3, y: -1.5}
-    maxCapacity: 25
-    radiusSize: 1.1
-    productionRate: 1.2
-    radiusEffect: Cripple Radius
-    effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
-      movement reduction, allowing your territory to dominate the battlefield.'
-  - TerretoryID: 4
-    Type: 0
-    Owner: 2
-    StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 0, y: -3}
+    populationRange: 1
+    position: {x: -6, y: 0}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -94,6 +91,32 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
+    populationRange: 1
+    position: {x: 0, y: 0}
+    maxCapacity: 25
+    radiusSize: 1.1
+    productionRate: 1.2
+    radiusEffect: Cripple Radius
+    effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
+      movement reduction, allowing your territory to dominate the battlefield.'
+  - TerretoryID: 6
+    Type: 1
+    Owner: 0
+    StartingUnits: 0
+    scale: 1
+    populationRange: 1.73
+    position: {x: 3, y: -1.5}
+    maxCapacity: 25
+    radiusSize: 1.1
+    productionRate: 1.2
+    radiusEffect: Cripple Radius
+    effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
+      movement reduction, allowing your territory to dominate the battlefield.'
+  - TerretoryID: 7
+    Type: 1
+    Owner: 0
+    StartingUnits: 0
+    scale: 1
     populationRange: 1.73
     position: {x: -3, y: -1.5}
     maxCapacity: 25
@@ -102,40 +125,13 @@ MonoBehaviour:
     radiusEffect: Cripple Radius
     effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
       movement reduction, allowing your territory to dominate the battlefield.'
-  - TerretoryID: 6
-    Type: 0
-    Owner: 0
-    StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: -5, y: 0}
-    maxCapacity: 25
-    radiusSize: 1.1
-    productionRate: 1.7
-    radiusEffect: Health Buff
-    effectDescription: "Health Buff: Within this territory\u2019s radius, troops
-      are infused with Vigor, bolstering their vitality and allowing them to withstand
-      far more damage."
-  - TerretoryID: 7
-    Type: 1
-    Owner: 0
-    StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: -3, y: 1.5}
-    maxCapacity: 25
-    radiusSize: 1.1
-    productionRate: 1.2
-    radiusEffect: Cripple Radius
-    effectDescription: 'Cripple Radius: Enemies caught within the radius suffer severe
-      movement reduction, allowing your territory to dominate the battlefield.'
   - TerretoryID: 8
     Type: 0
-    Owner: 0
+    Owner: 2
     StartingUnits: 0
     scale: 1
     populationRange: 1.73
-    position: {x: 0, y: 0}
+    position: {x: 0, y: -3.2}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -149,13 +145,13 @@ MonoBehaviour:
   populatedItem:
   - sprite: {fileID: 21300000, guid: a366836862f65e04da25deec629d3348, type: 3}
     radius: 0.25
-    maxCount: 80
+    maxCount: 100
     scaleX: 0.35
     scaleY: 0.6
     block: 1
   - sprite: {fileID: 21300000, guid: 35892777aca14f2498962d3c2a99b4ae, type: 3}
     radius: 0.26
-    maxCount: 50
+    maxCount: 70
     scaleX: 0.35
     scaleY: 0.6
     block: 1
@@ -177,12 +173,6 @@ MonoBehaviour:
     scaleX: 0.8
     scaleY: 0.6
     block: 1
-  - sprite: {fileID: 21300000, guid: 54ccf805b37ac8d4a9ede956cae90702, type: 3}
-    radius: 2
-    maxCount: 1
-    scaleX: 2.6
-    scaleY: 2
-    block: -1
   coinReward: 10
   Cost: 1
   ads: 0

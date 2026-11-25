@@ -20,6 +20,11 @@ public class ItemManager : MonoBehaviour
     public int fireAmount { get; private set; } = 3;
     public int duplicationAmount { get; private set; } = 3;
 
+    //all items to drag, the manager shouild have it 
+    public ItemDrag[] itemDrags;
+
+    public event System.Action OnDragEvent;
+
     public void PlaceItem(ItemType type,float radius,Vector3 position)
     {
         positionZone = position;
@@ -48,7 +53,10 @@ public class ItemManager : MonoBehaviour
         }
     }
 
-
+    public void CurrentDragging()
+    {
+        OnDragEvent?.Invoke();
+    }
     void Duplicate()
     {
         if(duplicateCl == null)

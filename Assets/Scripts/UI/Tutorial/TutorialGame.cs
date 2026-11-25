@@ -2,11 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class TutorialGame : MonoBehaviour
 {
     public System.Action OnPlayerDrag;
+    TerretoryController controller;
     private TutorialType type;
     [SerializeField] GameObject hand;
     List<TerretoryController> territories;
@@ -14,10 +16,14 @@ public class TutorialGame : MonoBehaviour
     private Transform pointB;
     Coroutine handCoruntine;
 
+    //move from ui 
+    [SerializeField] private RectTransform handRect;
+    [SerializeField] private Canvas tutorialCanvas;
+    [SerializeField] private Camera mainCamera;
+
     private TutorialManager tutorialRef;
 
     //preview tutorial 
-    public GameObject closeTutorial;
     public GameObject[] openTutorial;
     public Transform[] positions;
     public PreviewTroop troopPreview;
@@ -26,12 +32,19 @@ public class TutorialGame : MonoBehaviour
     [SerializeField] TextMeshProUGUI tutorialGameText;
     private string tutorialTitle;
 
+    //item tutorial 
+    [SerializeField] private Transform itemStart;
+    [SerializeField] private Transform itemEnd;
+    [SerializeField] private ItemManager manager;
+
     int index = 0;
     public void SetTutorialType(TutorialType typeCl, List<TerretoryController> game)
     {
         type = typeCl;
         territories = game;
-        tutorialRef = AssignLevel.Instance.tutorialMenu;
+        AssignLevel level = AssignLevel.Instance;
+        tutorialRef = level.tutorialMenu;
+        manager = level.GetComponent<ItemManager>();
         StartTutorial();    
     }
 
@@ -52,8 +65,20 @@ public class TutorialGame : MonoBehaviour
 
             HandTutorial();
         }
+        else if(type == TutorialType.item)
+        {
+            index = 1;
+
+            openTutorial[index].SetActive(true);
+            GameState.TutorialActive = true;
+
+            hand.SetActive(true);
+            manager.OnDragEvent += StopHand;
+            handCoruntine = StartCoroutine(MoveHandRoutine(itemStart,itemEnd));
+        }
         else if (type != TutorialType.none)
         {
+            index = 0;
             GameState.TutorialActive = true;
             UiPreviewTutorial();
         }
@@ -62,10 +87,6 @@ public class TutorialGame : MonoBehaviour
     //slow preview --- troop preview --- territory preview 
     void UiPreviewTutorial()
     {
-        if (closeTutorial)
-        {
-            closeTutorial.SetActive(true);
-        }
         HazardType typeHazard = HazardType.Slow;
         switch (type)
         {
@@ -83,22 +104,27 @@ public class TutorialGame : MonoBehaviour
                 tutorialTitle = "Damage Hazard";
                 break;
         }
-        openTutorial[0].SetActive(true);
+        openTutorial[index].SetActive(true);
         //move troop A-B  (need to slow down and vfx)
         tutorialGameText.text = tutorialTitle;
         hazardPreview.SetHazard(troopPreview, typeHazard);
-        troopPreview.SpeedPreview(positions[1], positions[0], 85);
+
+        if (type == TutorialType.damage)
+        { 
+            troopPreview.SpeedPreview(positions[2], positions[0], 85);
+        }
+        else
+        {
+            troopPreview.SpeedPreview(positions[1], positions[0], 85);
+        }
     }
+   
 
     public void ClosePreviewTutorial()
     {
-        if (closeTutorial)
-        {
-            closeTutorial.SetActive(false);
-            openTutorial[index].SetActive(false);
-            //keep track if tutorial open or not 
-            GameState.TutorialActive = false;
-        }
+        openTutorial[index].SetActive(false);
+        //keep track if tutorial open or not 
+        GameState.TutorialActive = false;
     }
 
 
@@ -108,20 +134,22 @@ public class TutorialGame : MonoBehaviour
         foreach (var t in territories)
         {
              if(t.terretoryData.TerretoryID == 0) 
-            {
+             {
                 t.OnDragEvent += StopHand;
+                controller = t;
                 pointA = t.transform; 
-            }
+             }
              if(t.terretoryData.TerretoryID == 1) { pointB = t.transform; }
         }
         hand.SetActive(true);
         hand.transform.position = pointA.position;
 
         //move the hand to point A to B
-        handCoruntine = StartCoroutine(MoveHandRoutine());
+        handCoruntine = StartCoroutine(MoveHandRoutine(pointA,pointB));
     }
 
-    IEnumerator MoveHandRoutine()
+    //stop the hand from moing 
+    IEnumerator MoveHandRoutine(Transform A, Transform B)
     {
         float duration = 1.5f;
 
@@ -129,26 +157,34 @@ public class TutorialGame : MonoBehaviour
         {
             // Move A -> B
             float t = 0f;
-            Vector3 startPos = pointA.position;
-            Vector3 endPos = pointB.position;
+            Vector2 startPos = WorldToCanvasPosition(A.position);
+            Vector2 endPos = WorldToCanvasPosition(B.position);
 
             while (t < duration)
             {
                 t += Time.deltaTime;
                 float normalized = t / duration;
 
-                hand.transform.position = Vector3.Lerp(startPos, endPos, normalized);
+                handRect.anchoredPosition = Vector2.Lerp(startPos, endPos, normalized);
 
                 yield return null;
             }
 
             yield return new WaitForSeconds(0.2f);
             // Snap back instantly to A
-            hand.transform.position = pointA.position;
+            handRect.anchoredPosition = startPos;
 
             // Optional small delay before repeating
             yield return new WaitForSeconds(0.2f);
         }
+    }
+    Vector2 WorldToCanvasPosition(Vector3 worldPosition)
+    {
+        Vector2 screenPosition = mainCamera.WorldToScreenPoint(worldPosition);
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(tutorialCanvas.transform as RectTransform, screenPosition,tutorialCanvas.renderMode == RenderMode.ScreenSpaceOverlay? null : tutorialCanvas.worldCamera, out Vector2 localPosition);
+
+        return localPosition;
     }
 
     void StopHand()
@@ -157,18 +193,11 @@ public class TutorialGame : MonoBehaviour
         {
             StopCoroutine(handCoruntine);
             handCoruntine = null;
+            if (controller) { controller.OnDragEvent -= StopHand; }
+            else if(manager) { manager.OnDragEvent -= StopHand; }
         }
 
         hand.SetActive(false);
-        /* Mark step complete
-        var seq = tutorialRef.tutorials["DragTroop"];
-        seq.currentIndex++;
-
-        // If no more steps, mark completed
-        if (seq.currentIndex >= seq.pages.Count)
-        {
-            seq.completed = true;
-        }*/
     }
 
 }

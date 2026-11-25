@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ItemDrag : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
     public ItemData data;
+    public string description;
+    [SerializeField] private GameObject descriptionUI;
+    private TextMeshProUGUI descriptionText;
+    private Color dragColor = Color.green;
     bool isDragging;
 
     private Vector3 placementPosition;
@@ -14,6 +19,10 @@ public class ItemDrag : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
     [SerializeField] private Camera worldCamera;
     [SerializeField] private RectTransform parchment;
     [SerializeField] private GameObject itemPreview;
+    [SerializeField] private GameObject overlay;
+    private Image imageBackground;
+
+    [SerializeField] TutorialGame tutorialRef;
 
     [SerializeField] private TMP_Text amountText;
 
@@ -23,6 +32,7 @@ public class ItemDrag : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
     {
         itemManager = AssignLevel.Instance.GetComponent<ItemManager>();
 
+        imageBackground = transform.parent.GetComponent<Image>();
         UpdateAmountText();
     }
 
@@ -36,7 +46,21 @@ public class ItemDrag : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
         if (hit.tag == "Item")
         {
             isDragging = true;
-            Debug.Log("Drag item");
+            overlay.SetActive(true);
+            //stop tutorial by checking if the tutorial is activated 
+            if (GameState.TutorialActive)
+            {
+                tutorialRef.ClosePreviewTutorial();
+            }
+
+            descriptionUI.SetActive(true);
+            if (descriptionText == null)
+            {
+               descriptionText = descriptionUI.GetComponentInChildren<TextMeshProUGUI>();
+            }
+            descriptionText.text = description;
+
+            itemManager.CurrentDragging();
         }
     }
 
@@ -72,6 +96,8 @@ public class ItemDrag : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoint
 
         isDragging = false;
         itemPreview.SetActive(false);
+        overlay.SetActive(false);
+        descriptionUI.SetActive(false);
     }
 
     void PlaceItem()

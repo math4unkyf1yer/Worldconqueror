@@ -83,6 +83,7 @@ public class SaveInGame : MonoBehaviour
 
         //Assign Items
         ItemManager itemsManager = asssignLevelScript.GetComponent<ItemManager>();
+        data.itemUnlock = asssignLevelScript.itemManagerUnlock;
         if (itemsManager != null)
         {
             data.slowItems = itemsManager.slowAmount;
@@ -159,6 +160,7 @@ public class SaveInGame : MonoBehaviour
 
         //set up the items
         ItemManager itemsManager = asssignLevelScript.GetComponent<ItemManager>();
+        asssignLevelScript.itemManagerUnlock = data.itemUnlock;
         if (itemsManager != null)
         {
             itemsManager.SetSpeed(data.fastItems);

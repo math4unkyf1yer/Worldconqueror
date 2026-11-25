@@ -144,12 +144,14 @@ public class Menu : MonoBehaviour
     {
         playPage.SetActive(false);
         holderTer.SetActive(false);
+        TopUiMenu.Instance.CloseBoth();
         targetPage.SetActive(true);
     }
     private void HidePage(GameObject targetPage)
     {
         targetPage.SetActive(false);
         playPage.SetActive(true);
+        TopUiMenu.Instance.OpenInfoButton();
         holderTer.SetActive(true);  
     }
     

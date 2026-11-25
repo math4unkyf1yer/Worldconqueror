@@ -14,6 +14,7 @@ public class SaveData
     public int fastItems;
     public int fireItems;
     public int duplicationItems;
+    public bool itemUnlock;
 
     public List<float> positionYLevel = new List<float>();
 
