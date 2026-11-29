@@ -23,7 +23,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: -6, y: 2}
     maxCapacity: 25
     radiusSize: 1.1
@@ -37,7 +37,7 @@ MonoBehaviour:
     Owner: 1
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: -7, y: -0.5}
     maxCapacity: 12
     radiusSize: 1.1
@@ -51,7 +51,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: -4.3, y: -2.5}
     maxCapacity: 25
     radiusSize: 1.1
@@ -65,7 +65,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: -2.5, y: 1.4}
     maxCapacity: 12
     radiusSize: 1.1
@@ -79,7 +79,7 @@ MonoBehaviour:
     Owner: 3
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 0, y: 2.75}
     maxCapacity: 25
     radiusSize: 1.1
@@ -93,7 +93,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 0, y: -0.25}
     maxCapacity: 12
     radiusSize: 1.1
@@ -107,7 +107,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 0, y: -3}
     maxCapacity: 25
     radiusSize: 1.1
@@ -121,7 +121,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 6, y: 2}
     maxCapacity: 25
     radiusSize: 1.1
@@ -135,7 +135,7 @@ MonoBehaviour:
     Owner: 4
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 7, y: -0.5}
     maxCapacity: 12
     radiusSize: 1.1
@@ -149,7 +149,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 4.3, y: -2.5}
     maxCapacity: 12
     radiusSize: 1.1
@@ -163,7 +163,7 @@ MonoBehaviour:
     Owner: 0
     StartingUnits: 0
     scale: 1
-    populationRange: 1.7
+    populationRange: 1.75
     position: {x: 2.5, y: 1.4}
     maxCapacity: 12
     radiusSize: 1.1

@@ -52,7 +52,7 @@ public class CustomLevelConfig : MonoBehaviour
         {
             blockade[3].SetActive(false);
         }
-        if(levelScript.levelCount >= 4)
+        if(levelScript.levelCount >= 3)
         {
             blockade[4].SetActive(false);
         }

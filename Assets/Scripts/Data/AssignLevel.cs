@@ -39,8 +39,6 @@ public class AssignLevel : MonoBehaviour
     public bool unlockedMage { get; private set; } = false;
     public bool unlockedRanger { get; private set; } = false;
 
-    public bool unlockedFort {  get; private set; } = false;
-
     public Dictionary<UnitType, TroopUpgradeStats> troopUpgrades = new Dictionary<UnitType, TroopUpgradeStats>();
     public Dictionary<TerritoryType, TerritoryUpgradeStats> territoryUpgrades = new Dictionary<TerritoryType, TerritoryUpgradeStats>();
 
@@ -393,10 +391,6 @@ public class AssignLevel : MonoBehaviour
     public void UnlockedRanger()
     {
         unlockedRanger = true;
-    }
-    public void UnlockedFort()
-    {
-        unlockedFort = true;
     }
 
 }

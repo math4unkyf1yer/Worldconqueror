@@ -39,6 +39,11 @@ public class SaveInGame : MonoBehaviour
         data.coins = asssignLevelScript.GetCoin();
         data.level = asssignLevelScript.levelCount;
 
+        data.unlockedAssassin = asssignLevelScript.unlockedAssassin;
+        data.unlockedDwarfs = asssignLevelScript.unlockedDwarfs;
+        data.unlockedMage = asssignLevelScript.unlockedMage;
+        data.unlockedRanger = asssignLevelScript.unlockedRanger;
+
         data.mapCurrentCount = levelUiScript.mapCurrentCount;
         data.positionYLevel = levelUiScript.levelPositionY;
 
@@ -107,6 +112,10 @@ public class SaveInGame : MonoBehaviour
         levelUiScript.mapCurrentCount = data.mapCurrentCount;
         levelUiScript.levelPositionY = data.positionYLevel;
 
+        if (data.unlockedAssassin) { asssignLevelScript.UnlockedAssassin();}
+        if (data.unlockedDwarfs) { asssignLevelScript.UnlockedDwarf(); }
+        if (data.unlockedMage) { asssignLevelScript.UnlockedMage(); }
+        if (data.unlockedRanger) { asssignLevelScript.UnlockedRanger(); }
 
         // Load troop upgrades
         foreach (var save in data.troopUpgrades)

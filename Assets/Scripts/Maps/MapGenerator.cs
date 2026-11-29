@@ -19,6 +19,8 @@ public class MapGenerator : MonoBehaviour
     [SerializeField] GameObject[] AiControllers;
     public BulletPool bulletPool;
 
+    private List<Owner> holdOwners = new List<Owner>();
+
     GameObject aiClone;
     [SerializeField] private GameObject hazardPrefab;
     List<TerretoryController> spawnedTerretories = new List<TerretoryController>();
@@ -83,8 +85,9 @@ public class MapGenerator : MonoBehaviour
         //Slider ui look for better eye
         foreach (TerretoryData data in levelData.terretories)
         {
-            if (data.Owner != Owner.Neutral)
+            if (data.Owner != Owner.Neutral && !holdOwners.Contains(data.Owner))
             {
+                holdOwners.Add(data.Owner);
                 GameObject slider = Instantiate(terBar, barParent);
                 TerritorySlider sliderScript = slider.GetComponent<TerritorySlider>();
                 sliderScript.InitializedBar(levelData);
