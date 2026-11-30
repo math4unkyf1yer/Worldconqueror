@@ -148,7 +148,7 @@ MonoBehaviour:
       movement reduction, allowing your territory to dominate the battlefield.'
   DifficultyConfiguration:
     setting: 1
-    levelDifficulty: 1
+    levelDifficulty: 2
   populatedItem:
   - sprite: {fileID: 21300000, guid: a366836862f65e04da25deec629d3348, type: 3}
     radius: 0.25
