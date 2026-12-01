@@ -13,18 +13,24 @@ MonoBehaviour:
   m_Name: Level_15
   m_EditorClassIdentifier: 
   levelIndex: 15
-  enemyCount: 1
-  hasHazard: 0
+  enemyCount: 2
+  hasHazard: 1
   tutoType: 0
-  Zones: []
+  Zones:
+  - Type: 1
+    Position: {x: -1.5, y: 2}
+    intensity: 1
+  - Type: 1
+    Position: {x: 1.5, y: -2}
+    intensity: 1
   terretories:
   - TerretoryID: 0
     Type: 0
     Owner: 1
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 0, y: 3}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 0, y: 3.2}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -36,9 +42,9 @@ MonoBehaviour:
     Type: 3
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 3, y: 1.5}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: -2, y: 1.5}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 2
@@ -50,9 +56,9 @@ MonoBehaviour:
     Type: 0
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 5, y: 0}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 2, y: 1.5}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -64,9 +70,9 @@ MonoBehaviour:
     Type: 3
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 3, y: -1.5}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 0, y: 0}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 2
@@ -76,11 +82,11 @@ MonoBehaviour:
       the target."
   - TerretoryID: 4
     Type: 0
-    Owner: 2
+    Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 0, y: -3}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: -2, y: -1.5}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -92,9 +98,9 @@ MonoBehaviour:
     Type: 3
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: -3, y: -1.5}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 2, y: -1.5}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 2
@@ -104,11 +110,11 @@ MonoBehaviour:
       the target."
   - TerretoryID: 6
     Type: 0
-    Owner: 0
+    Owner: 4
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: -5, y: 0}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 0, y: -3.2}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -117,26 +123,26 @@ MonoBehaviour:
       are infused with Vigor, bolstering their vitality and allowing them to withstand
       far more damage."
   - TerretoryID: 7
-    Type: 3
+    Type: 0
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: -3, y: 1.5}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: -4, y: 0}
     maxCapacity: 25
     radiusSize: 1.1
-    productionRate: 2
-    radiusEffect: Flame Shot
-    effectDescription: "Flame Shot: Any enemy that steps into the radius awakens
-      the territory\u2019s fiery ward, hurling a blazing projectile that scorches
-      the target."
+    productionRate: 1.7
+    radiusEffect: Health Buff
+    effectDescription: "Health Buff: Within this territory\u2019s radius, troops
+      are infused with Vigor, bolstering their vitality and allowing them to withstand
+      far more damage."
   - TerretoryID: 8
     Type: 0
     Owner: 0
     StartingUnits: 0
-    scale: 1
-    populationRange: 1.73
-    position: {x: 0, y: 0}
+    scale: 0.85
+    populationRange: 1.7
+    position: {x: 4, y: 0}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
