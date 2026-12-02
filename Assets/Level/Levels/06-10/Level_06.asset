@@ -130,7 +130,7 @@ MonoBehaviour:
     Owner: 2
     StartingUnits: 0
     scale: 1
-    populationRange: 1.73
+    populationRange: 1.8
     position: {x: 0, y: -3.2}
     maxCapacity: 25
     radiusSize: 1.1

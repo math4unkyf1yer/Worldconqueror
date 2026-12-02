@@ -24,7 +24,7 @@ MonoBehaviour:
     StartingUnits: 0
     scale: 1
     populationRange: 1.75
-    position: {x: -6, y: 2}
+    position: {x: -5.7, y: 2}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -38,7 +38,7 @@ MonoBehaviour:
     StartingUnits: 0
     scale: 1
     populationRange: 1.75
-    position: {x: -7, y: -0.5}
+    position: {x: -6.5, y: -0.5}
     maxCapacity: 12
     radiusSize: 1.1
     productionRate: 2.4
@@ -61,26 +61,12 @@ MonoBehaviour:
       are infused with Vigor, bolstering their vitality and allowing them to withstand
       far more damage."
   - TerretoryID: 3
-    Type: 2
+    Type: 0
     Owner: 0
     StartingUnits: 0
     scale: 1
     populationRange: 1.75
     position: {x: -2.5, y: 1.4}
-    maxCapacity: 12
-    radiusSize: 1.1
-    productionRate: 2.4
-    radiusEffect: Burning Aura
-    effectDescription: "Burning Aura: Enemy troops inside this territory\u2019s radius
-      are continuously scorched, taking steady damage with a chance to be instantly
-      incinerated."
-  - TerretoryID: 4
-    Type: 0
-    Owner: 3
-    StartingUnits: 0
-    scale: 1
-    populationRange: 1.75
-    position: {x: 0, y: 2.75}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -88,6 +74,20 @@ MonoBehaviour:
     effectDescription: "Health Buff: Within this territory\u2019s radius, troops
       are infused with Vigor, bolstering their vitality and allowing them to withstand
       far more damage."
+  - TerretoryID: 4
+    Type: 2
+    Owner: 3
+    StartingUnits: 0
+    scale: 1
+    populationRange: 1.75
+    position: {x: 0, y: 2.75}
+    maxCapacity: 12
+    radiusSize: 1.1
+    productionRate: 2.4
+    radiusEffect: Burning Aura
+    effectDescription: "Burning Aura: Enemy troops inside this territory\u2019s radius
+      are continuously scorched, taking steady damage with a chance to be instantly
+      incinerated."
   - TerretoryID: 5
     Type: 2
     Owner: 0
@@ -122,7 +122,7 @@ MonoBehaviour:
     StartingUnits: 0
     scale: 1
     populationRange: 1.75
-    position: {x: 6, y: 2}
+    position: {x: 5.7, y: 2}
     maxCapacity: 25
     radiusSize: 1.1
     productionRate: 1.7
@@ -136,7 +136,7 @@ MonoBehaviour:
     StartingUnits: 0
     scale: 1
     populationRange: 1.75
-    position: {x: 7, y: -0.5}
+    position: {x: 6.5, y: -0.5}
     maxCapacity: 12
     radiusSize: 1.1
     productionRate: 2.4

@@ -127,7 +127,7 @@ public class UnitTroop : MonoBehaviour
             spriteRenderer.color = Color.green;
         }
 
-         rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>();
         if (rb != null)
         {
             rb.velocity = Vector2.zero;
@@ -209,7 +209,6 @@ public class UnitTroop : MonoBehaviour
                 lastStand = true;
             }
         }
-
         vigor -= damage;
         if(vigor <= 0)
         {
@@ -235,7 +234,6 @@ public class UnitTroop : MonoBehaviour
         }
 
     }
-
     IEnumerator DelayedReturnToPool(float delay)
     {
         yield return new WaitForSeconds(delay);
