@@ -962,8 +962,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   cellSize: 0.25
-  agentRadius: 0.2
+  agentRadius: 0.03
   drawGizmos: 1
+  logUnreachable: 0
 --- !u!4 &324336531
 Transform:
   m_ObjectHideFlags: 0

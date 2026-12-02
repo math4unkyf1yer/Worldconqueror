@@ -57,28 +57,61 @@ public class UnitTroop : MonoBehaviour
     private bool hasPath;
     private BlockType blockType;
 
+    // NEW: behaviors (Soldier, etc.) need the mask to ask PathGrid.CanReach before picking a target
+    public BlockType BlockMask => blockType;
+
     //Finding enemy troop
     Vector2[] chasePath;
     int chasePathIndex;
     float nextChaseRepath;
     const float chaseRepathInterval = 0.3f;
 
-    public void SetUp(UnitStats stats,Transform targetLocation,int EnemyID,int ID,Owner owner)
+    // NEW: one place that wipes every chase-related field. Troops are pooled, so anything not reset
+    // here would leak from the previous life of this GameObject.
+    void ResetChaseState()
+    {
+        chasePath = null;
+        chasePathIndex = 0;
+        nextChaseRepath = 0f; // 0 = repath on the very next chase frame
+    }
+
+    // NEW: recompute the way back to the territory from wherever the troop is right now.
+    // Uses the uncached GetPathTo on purpose: the start position is a one-off spot,
+    // caching it would only fill the cache with entries nobody reuses.
+    void RepathToTerritory()
+    {
+        if (PathGrid.Instance == null || territoryLocation == null) return;
+
+        path = PathGrid.Instance.GetPathTo(transform.position, territoryLocation.position, blockType);
+        pathIndex = 0;
+        hasPath = path.Length > 0;
+    }
+
+    // NOTE: the troop's transform.position must already be set BEFORE SetUp is called,
+    // because the first path is computed from it.
+    public void SetUp(UnitStats stats, Transform targetLocation, int EnemyID, int ID, Owner owner)
     {
         buffs = GetComponent<UnitBuffs>();
-        if(troopAudio == null) { troopAudio = gameObject.GetComponent<AudioSource>(); }
+        if (troopAudio == null) { troopAudio = gameObject.GetComponent<AudioSource>(); }
         if (troopAudio != null)
         {
             audioManager = AssignLevel.Instance.audioManager;
 
             troopAudio.pitch = Random.Range(0.95f, 1.05f);
-            TroopPlayAudio(audioManager.SpawnSound,0.8f);
-        } 
+            TroopPlayAudio(audioManager.SpawnSound, 0.8f);
+        }
 
         isReturned = false;
         hasFought = false;
         StopAllCoroutines();
-        
+
+        // NEW: reset state left over from this pooled object's previous life
+        CurrentEnemy = null;
+        chasingEnemy = false;
+        isTargeted = false;
+        State = TroopState.Objective;
+        ResetChaseState();
+
         unitType = stats.unitType;
         speed = stats.moveSpeed;
         strenght = stats.strenght;
@@ -101,24 +134,25 @@ public class UnitTroop : MonoBehaviour
         blockType = stats.blockType;
 
         //movement set up 
-        path = PathGrid.Instance.GetWaypoints(ID, EnemyID, transform.position,targetLocation.position, blockType);
+        path = PathGrid.Instance.GetWaypoints(ID, EnemyID, transform.position, targetLocation.position, blockType);
 
         pathIndex = 0;
         hasPath = path.Length > 0;
         territoryLocation = targetLocation;
 
-        UnitBuffs troopBuff = GetComponent<UnitBuffs>();
-        troopBuff.SetUp();
+        // CHANGED: reuse the UnitBuffs we already fetched at the top instead of a second GetComponent
+        buffs.SetUp();
         AssignSpritesAndBeahviors();
 
         if (ownercl == Owner.Player)
         {
             spriteRenderer.color = Color.blue;
         }
-        else if(ownercl == Owner.AI1) 
+        else if (ownercl == Owner.AI1)
         {
             spriteRenderer.color = Color.red;
-        }else if (ownercl == Owner.AI2)
+        }
+        else if (ownercl == Owner.AI2)
         {
             spriteRenderer.color = Color.yellow;
         }
@@ -127,7 +161,8 @@ public class UnitTroop : MonoBehaviour
             spriteRenderer.color = Color.green;
         }
 
-        rb = GetComponent<Rigidbody2D>();
+        // CHANGED: only look the Rigidbody2D up once per pooled object
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
         if (rb != null)
         {
             rb.velocity = Vector2.zero;
@@ -145,6 +180,12 @@ public class UnitTroop : MonoBehaviour
         chasingEnemy = false;
         location = territoryLocation;
         CurrentEnemy = null;
+
+        // NEW: the old path/pathIndex belong to the spawn position, but the chase moved the troop
+        // somewhere else. Without this it walked straight back to the territory (through trees)
+        // or to a stale waypoint. Also drop the old chase path.
+        ResetChaseState();
+        RepathToTerritory();
     }
 
     public void MoveTroop()
@@ -170,7 +211,7 @@ public class UnitTroop : MonoBehaviour
             target = territoryLocation.position;
         }
 
-        transform.position = Vector3.MoveTowards( transform.position,target, speed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
     }
 
     Vector3 GetChaseTarget()
@@ -182,7 +223,9 @@ public class UnitTroop : MonoBehaviour
         {
             chasePath = PathGrid.Instance.GetPathTo(myPos, enemyPos, blockType);
             chasePathIndex = 0;
-            nextChaseRepath = Time.time + chaseRepathInterval;
+            // CHANGED: random jitter so 50 troops that started chasing on the same frame
+            // don't all run A* on the same frame every 0.3s forever
+            nextChaseRepath = Time.time + chaseRepathInterval * Random.Range(0.8f, 1.2f);
         }
 
         if (chasePath != null && chasePathIndex < chasePath.Length)
@@ -197,10 +240,10 @@ public class UnitTroop : MonoBehaviour
         return enemyPos; // clear line, or reached the end of the detour
     }
 
-    public void TakeDamage(float damage,bool lastStandActivate)
+    public void TakeDamage(float damage, bool lastStandActivate)
     {
         bool lastStand = false;
-        if(noDeathChange > 0 && lastStandActivate)
+        if (noDeathChange > 0 && lastStandActivate)
         {
             float roll = Random.value;//0-1
 
@@ -209,15 +252,16 @@ public class UnitTroop : MonoBehaviour
                 lastStand = true;
             }
         }
+
         vigor -= damage;
-        if(vigor <= 0)
+        if (vigor <= 0)
         {
             if (!lastStand) // not soldier or did not it the percentage
             {
-                if(troopAudio != null)//audio
-                {  
-                   TroopPlayAudio(audioManager.teritoryAttack,0.8f);
-                   StartCoroutine(DelayedReturnToPool(audioManager.teritoryAttack.length));
+                if (troopAudio != null)//audio
+                {
+                    TroopPlayAudio(audioManager.teritoryAttack, 0.8f);
+                    StartCoroutine(DelayedReturnToPool(audioManager.teritoryAttack.length));
                 }
                 return;
             }
@@ -234,6 +278,7 @@ public class UnitTroop : MonoBehaviour
         }
 
     }
+
     IEnumerator DelayedReturnToPool(float delay)
     {
         yield return new WaitForSeconds(delay);
@@ -246,9 +291,9 @@ public class UnitTroop : MonoBehaviour
         if (CurrentEnemy) { CurrentEnemy.isTargeted = false; CurrentEnemy = null; }
         isReturned = true;
         StopAllCoroutines();
-        if(ownercl == Owner.Player) { TroopConter.Instance.UnregisterTroop(true); }
+        if (ownercl == Owner.Player) { TroopConter.Instance.UnregisterTroop(true); }
         else { TroopConter.Instance.UnregisterTroop(false); }
-            BulletPool.Instance.ReceiveTroop(gameObject);
+        BulletPool.Instance.ReceiveTroop(gameObject);
     }
     IEnumerator ReadyToFight()
     {
@@ -261,7 +306,7 @@ public class UnitTroop : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.gameObject.tag == "Terretory")
+        if (collision.gameObject.tag == "Terretory")
         {
             TerretoryController terretory = collision.gameObject.GetComponentInParent<TerretoryController>();
             if (terretory != null)
@@ -279,7 +324,7 @@ public class UnitTroop : MonoBehaviour
                         //lose troops
                         terretory.TakeDamage(strenght, ownercl);
                     }
-                    TakeDamage(vigor,false);
+                    TakeDamage(vigor, false);
                 }
             }
         }
@@ -360,14 +405,43 @@ public class UnitTroop : MonoBehaviour
     {
         return CurrentEnemy;
     }
+
     public void SetCurrentEnemy(UnitTroop currentEnemy)
     {
         CurrentEnemy = currentEnemy;
+
+        // NEW: a new target must never reuse the previous target's detour.
+        // nextChaseRepath = 0 forces a fresh path on the first chase frame.
+        ResetChaseState();
     }
+
+    // CHANGED: select a troop in the Hierarchy during Play mode to see its paths.
+    // Green = waypoints to the territory, yellow = current chase detour.
+    // If a troop walks through a tree with no dots around it, the path was empty/wrong;
+    // if the dots go around but it still cuts through, something else is moving it.
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(transform.position, range);
+
+        DrawPath(path, pathIndex, Color.green);
+        DrawPath(chasePath, chasePathIndex, Color.yellow);
+    }
+
+    // NEW
+    void DrawPath(Vector2[] points, int startIndex, Color color)
+    {
+        if (points == null) return;
+        Gizmos.color = color;
+
+        Vector3 prev = transform.position;
+        for (int i = startIndex; i < points.Length; i++)
+        {
+            Vector3 p = points[i];
+            Gizmos.DrawLine(prev, p);
+            Gizmos.DrawSphere(p, 0.08f);
+            prev = p;
+        }
     }
 
     public void TroopPlayAudio(AudioClip clip, float strenght)
@@ -384,13 +458,13 @@ public class UnitTroop : MonoBehaviour
             return;
 
         GameObject troopClone = BulletPool.Instance.GetTroop();
-        troopClone.transform.position = transform.position;
+        troopClone.transform.position = transform.position; // position first, THEN SetUp (see note on SetUp)
 
         UnitTroop duplicate = troopClone.GetComponent<UnitTroop>();
 
         duplicate.duplicated = true;
 
-        duplicate.SetUp(originalStats, territoryLocation,originalEnemyID,originalID,ownercl);
+        duplicate.SetUp(originalStats, territoryLocation, originalEnemyID, originalID, ownercl);
     }
 
 }

@@ -7,6 +7,11 @@ public class AssassinBehavior : IUnitBehavior
     float nextScanTime = 0f;
     float scanDelay = 0.1f;
 
+    float nextReachCheck = 0f;
+    const float reachCheckDelay = 0.25f;
+
+    static readonly Collider2D[] scanBuffer = new Collider2D[16];
+
     public IEnumerator Move(UnitTroop troop)
     {
 
@@ -55,6 +60,22 @@ public class AssassinBehavior : IUnitBehavior
             troop.State = TroopState.Objective;
             return;
         }
+        // NEW: the enemy can move somewhere this troop can't follow (across water, behind rocks).
+        // Without this check the chase path comes back empty and the soldier walks straight
+        // at the enemy THROUGH the obstacle. Throttled, since CanReach does a line test.
+        if (Time.time >= nextReachCheck)
+        {
+            nextReachCheck = Time.time + reachCheckDelay;
+
+            PathGrid grid = PathGrid.Instance;
+            if (grid != null &&
+                !grid.CanReach(troop.transform.position, enemy.transform.position, troop.BlockMask))
+            {
+                troop.EnemyGone();
+                troop.State = TroopState.Objective;
+                return;
+            }
+        }
         troop.chasingEnemy = true;
         troop.location = enemy.transform;
     }
@@ -62,28 +83,52 @@ public class AssassinBehavior : IUnitBehavior
     {
         if (enemy)
         {
-            troop.territoryLocation = troop.location;
             troop.State = TroopState.Chasing;
             return;
         }
 
-        if (Time.time >= nextScanTime) // scan enemy every 0.1
+        if (Time.time < nextScanTime) return; // scan enemy every 0.1
+        nextScanTime = Time.time + scanDelay;
+
+        // CHANGED: non-allocating overload. useTriggers must be true because troop colliders
+        // are triggers (OverlapCircleAll included them through Physics2D.queriesHitTriggers,
+        // a fresh ContactFilter2D does not unless we ask).
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.useLayerMask = true;
+        filter.layerMask = troop.troopLayer;
+        filter.useTriggers = true;
+
+        Vector2 myPos = troop.transform.position;
+        int count = Physics2D.OverlapCircle(myPos, troop.range, filter, scanBuffer);
+
+        PathGrid grid = PathGrid.Instance;
+        UnitTroop best = null;
+        float bestSqr = float.MaxValue;
+
+        for (int i = 0; i < count; i++)
         {
-            nextScanTime = Time.time + scanDelay;
-            //no enemy see if there is any 
-            Collider2D[] hits = Physics2D.OverlapCircleAll(troop.transform.position, troop.range, troop.troopLayer);
+            UnitTroop found;
+            // CHANGED: TryGetComponent doesn't allocate when the component is missing
+            if (!scanBuffer[i].TryGetComponent(out found)) continue;
 
-            foreach (Collider2D h in hits)
-            {
-                UnitTroop found = h.GetComponent<UnitTroop>();
+            if (found.ownercl == troop.ownercl || found.isTargeted || !found.isAlive) continue;
 
-                if (found != null && found.ownercl != troop.ownercl && found.isTargeted == false)
-                {
-                    troop.SetCurrentEnemy(found);
-                    found.isTargeted = true;   // mark enemy as targeted
-                    break;
-                }
-            }
+            // NEW: pick the NEAREST enemy instead of whichever the physics engine listed first
+            float sqr = ((Vector2)found.transform.position - myPos).sqrMagnitude;
+            if (sqr >= bestSqr) continue;
+
+            // NEW: skip enemies we can't walk to. Checked only for candidates that beat the
+            // current best so the (cheap) reachability test runs as few times as possible.
+            if (grid != null && !grid.CanReach(myPos, found.transform.position, troop.BlockMask)) continue;
+
+            best = found;
+            bestSqr = sqr;
+        }
+
+        if (best != null)
+        {
+            troop.SetCurrentEnemy(best);
+            best.isTargeted = true;   // mark enemy as targeted
         }
     }
 

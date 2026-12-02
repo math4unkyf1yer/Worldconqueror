@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+
 [Flags]
 public enum BlockType
 {
@@ -21,27 +22,40 @@ public struct PathObstacle
 /// <summary>
 /// Coarse grid + A* built straight from the population points.
 /// Build once per level, after every PopulateTerritory.IsReady, then feed it obstacles.
-/// Paths are cached per (from territory, to territory, troop block mask).
+/// Paths are cached per (start cell, goal cell, troop block mask).
 /// Reachability is cached per block mask as connected-region labels (flood fill),
 /// so CanReach is an array lookup and is cheap enough to call every frame while dragging.
+///
+/// Legend:  // CHANGED = existing code that was modified,  // NEW = added code.
 /// </summary>
 public class PathGrid : MonoBehaviour
 {
     public static PathGrid Instance { get; private set; }
 
     [SerializeField] float cellSize = 0.5f;     // roughly one troop wide
-    [SerializeField] float agentRadius = 0.2f;  // extra clearance around every obstacle
+    [SerializeField] float agentRadius = 0.1f;  // extra clearance around every obstacle
     [SerializeField] bool drawGizmos = true;
+    [SerializeField] bool logUnreachable = false; // NEW: editor-only warning when a path can't be found
+
+    const int MaxCachedPaths = 4096; // NEW: safety cap so the cache can't grow forever
 
     Vector2 origin;
     int width, height;
     BlockType[] cells;
 
-    // A* scratch buffers, reused between searches
+    // CHANGED: A* scratch buffers. Instead of resetting 3 whole arrays on every search,
+    // each cell carries a "stamp". A cell's data is only valid if its stamp == searchId,
+    // so starting a new search is just searchId++ (O(1) instead of O(width*height)).
     float[] gScore;
     int[] cameFrom;
-    bool[] closed;
+    int[] seenStamp;
+    int[] closedStamp;
+    int searchId;
     readonly MinHeap open = new MinHeap();
+
+    // NEW: reused lists so a search doesn't allocate two Lists every time
+    readonly List<Vector2> rawPath = new List<Vector2>();
+    readonly List<Vector2> smoothPath = new List<Vector2>();
 
     readonly Dictionary<long, Vector2[]> cache = new Dictionary<long, Vector2[]>();
     static readonly Vector2[] NoWaypoints = new Vector2[0];
@@ -68,7 +82,9 @@ public class PathGrid : MonoBehaviour
         cells = new BlockType[width * height];
         gScore = new float[cells.Length];
         cameFrom = new int[cells.Length];
-        closed = new bool[cells.Length];
+        seenStamp = new int[cells.Length];   // CHANGED: replaces the old bool[] closed
+        closedStamp = new int[cells.Length];
+        searchId = 0;
         cache.Clear();
         regionCache.Clear();
     }
@@ -78,6 +94,7 @@ public class PathGrid : MonoBehaviour
         if (cells == null) return;
 
         float r = o.worldRadius + agentRadius;
+        float half = cellSize * 0.5f;
         Vector2Int lo = WorldToCell(o.worldPos - new Vector2(r, r));
         Vector2Int hi = WorldToCell(o.worldPos + new Vector2(r, r));
 
@@ -85,7 +102,14 @@ public class PathGrid : MonoBehaviour
         {
             for (int x = Mathf.Max(lo.x, 0); x <= Mathf.Min(hi.x, width - 1); x++)
             {
-                if ((CellCenter(x, y) - o.worldPos).sqrMagnitude <= r * r)
+                // CHANGED: the old test only checked the cell CENTER. With 0.5 cells that let up to
+                // ~0.35 units of the obstacle poke into "open" cells, so troops clipped trees.
+                // Now we measure from the obstacle to the nearest point of the cell's square,
+                // so any cell the obstacle (plus agentRadius) touches is blocked.
+                Vector2 c = CellCenter(x, y);
+                float ddx = Mathf.Max(Mathf.Abs(c.x - o.worldPos.x) - half, 0f);
+                float ddy = Mathf.Max(Mathf.Abs(c.y - o.worldPos.y) - half, 0f);
+                if (ddx * ddx + ddy * ddy <= r * r)
                     cells[y * width + x] |= o.type;
             }
         }
@@ -93,21 +117,14 @@ public class PathGrid : MonoBehaviour
         regionCache.Clear(); // ...and so are the region labels
     }
 
+    // ---------- query ----------
+
+    // The ids are kept so existing callers still compile, but they are no longer part of the cache key
+    // (see GetCachedPath for why).
     public float GetPathDistance(int fromId, int toId, Vector2 from, Vector2 to, BlockType mask)
     {
-        Vector2[] waypoints = GetWaypoints(fromId, toId, from, to, mask);
-
-        float distance = 0f;
-        Vector2 current = from;
-        foreach (Vector2 point in waypoints)
-        {
-            distance += Vector2.Distance(current, point);
-            current = point;
-        }
-        return distance + Vector2.Distance(current, to);
+        return PathLength(from, GetCachedPath(from, to, mask), to);
     }
-
-    // ---------- query ----------
 
     /// <summary>
     /// Interior waypoints between from and to (start and end not included).
@@ -116,21 +133,61 @@ public class PathGrid : MonoBehaviour
     /// </summary>
     public Vector2[] GetWaypoints(int fromId, int toId, Vector2 from, Vector2 to, BlockType mask)
     {
+        return GetCachedPath(from, to, mask);
+    }
+
+    /// <summary>Uncached path. Use for one-off requests (chasing, returning after a fight).</summary>
+    public Vector2[] GetPathTo(Vector2 from, Vector2 to, BlockType mask)
+    {
+        if (cells == null) return NoWaypoints;
+        return Compute(from, to, mask);
+    }
+
+    // NEW: shared by GetWaypoints and both GetPathDistance overloads.
+    Vector2[] GetCachedPath(Vector2 from, Vector2 to, BlockType mask)
+    {
         if (cells == null) return NoWaypoints;
 
-        long key = ((long)fromId << 32) | ((long)toId << 8) | (long)mask;
-        Vector2[] cached;
-        if (cache.TryGetValue(key, out cached)) return cached;
+        // CHANGED (the main bug): the old key was (fromId, toId, mask). Every troop leaving the same
+        // territory got the path computed for the FIRST troop's position, so a troop that spawned on
+        // the other side of a tree reused a first leg that was only valid for someone else.
+        // Now the key is the actual start cell + goal cell + mask.
+        long startIndex = ClampedCellIndex(from);
+        long goalIndex = ClampedCellIndex(to);
+        long key = ((startIndex * cells.Length + goalIndex) << 8) | (long)mask;
 
-        Vector2[] result = LineClear(from, to, mask) ? NoWaypoints : FindPath(from, to, mask);
+        Vector2[] cached;
+        if (cache.TryGetValue(key, out cached))
+        {
+            // Two points in the same cell are not the same point, so re-validate the first and last leg
+            // for THIS troop. Cheap, and it removes the "walked through the tree" case.
+            bool valid = LineClear(from, cached.Length > 0 ? cached[0] : to, mask);
+            if (valid && cached.Length > 0)
+                valid = LineClear(cached[cached.Length - 1], to, mask);
+            if (valid) return cached;
+        }
+
+        Vector2[] result = Compute(from, to, mask);
+
+        if (cache.Count >= MaxCachedPaths) cache.Clear();
         cache[key] = result;
         return result;
     }
 
-    public Vector2[] GetPathTo(Vector2 from, Vector2 to, BlockType mask)
+    // NEW: the single place that decides "straight / A* / give up".
+    Vector2[] Compute(Vector2 from, Vector2 to, BlockType mask)
     {
-        if (cells == null) return NoWaypoints;
-        return LineClear(from, to, mask) ? NoWaypoints : FindPath(from, to, mask);
+        if (LineClear(from, to, mask)) return NoWaypoints;
+
+        // CHANGED: before running A* check the region labels. If the goal is walled off, A* used to
+        // explore the ENTIRE reachable area and then fail. Now that case costs an array lookup.
+        Vector2Int s, g;
+        if (!TryGetConnectedCells(from, to, mask, out s, out g))
+        {
+            LogUnreachable(from, to, mask);
+            return NoWaypoints; // callers fall back to a straight line
+        }
+        return FindPath(from, to, mask, s, g);
     }
 
     // ---------- reachability ----------
@@ -148,16 +205,19 @@ public class PathGrid : MonoBehaviour
         if (LineClear(from, to, mask))
             return true;
 
-        Vector2Int startCell, goalCell;
+        Vector2Int s, g;
+        return TryGetConnectedCells(from, to, mask, out s, out g);
+    }
 
-        if (!TryGetOpenCell(from, mask, out startCell))
-            return false;
-
-        if (!TryGetOpenCell(to, mask, out goalCell))
-            return false;
+    // NEW: shared by CanReach and Compute so the open-cell snapping + region compare lives in one place.
+    bool TryGetConnectedCells(Vector2 from, Vector2 to, BlockType mask, out Vector2Int s, out Vector2Int g)
+    {
+        g = default(Vector2Int);
+        if (!TryGetOpenCell(from, mask, out s)) return false;
+        if (!TryGetOpenCell(to, mask, out g)) return false;
 
         int[] regions = GetRegions(mask);
-        return regions[startCell.y * width + startCell.x] == regions[goalCell.y * width + goalCell.x];
+        return regions[s.y * width + s.x] == regions[g.y * width + g.x];
     }
 
     // Flood fill the whole grid once per mask. Uses the same neighbour rules as A*
@@ -214,37 +274,33 @@ public class PathGrid : MonoBehaviour
 
     // ---------- A* ----------
 
-    Vector2[] FindPath(Vector2 from, Vector2 to, BlockType mask)
+    // CHANGED: takes the already-snapped start/goal cells from Compute (no second TryGetOpenCell),
+    // and uses stamps instead of clearing the scratch arrays.
+    Vector2[] FindPath(Vector2 from, Vector2 to, BlockType mask, Vector2Int s, Vector2Int g)
     {
-        Vector2Int s, g;
-        if (!TryGetOpenCell(from, mask, out s) || !TryGetOpenCell(to, mask, out g))
-            return NoWaypoints;
-
         int start = s.y * width + s.x;
         int goal = g.y * width + g.x;
 
-        for (int i = 0; i < gScore.Length; i++)
-        {
-            gScore[i] = float.MaxValue;
-            cameFrom[i] = -1;
-            closed[i] = false;
-        }
-
+        searchId++;
         open.Clear();
+
+        seenStamp[start] = searchId;
         gScore[start] = 0f;
+        cameFrom[start] = -1;
         open.Push(start, Heuristic(s, g));
 
         while (open.Count > 0)
         {
             int cur = open.Pop();
-            if (closed[cur]) continue;
-            closed[cur] = true;
+            if (closedStamp[cur] == searchId) continue;
+            closedStamp[cur] = searchId;
 
             if (cur == goal)
                 return Smooth(Reconstruct(goal), from, to, mask);
 
             int cx = cur % width;
             int cy = cur / width;
+            float curG = gScore[cur];
 
             for (int d = 0; d < Dirs.Length; d++)
             {
@@ -260,18 +316,19 @@ public class PathGrid : MonoBehaviour
                 if (diagonal && (Blocked(cx + dx, cy, mask) || Blocked(cx, cy + dy, mask))) continue;
 
                 int n = ny * width + nx;
-                if (closed[n]) continue;
+                if (closedStamp[n] == searchId) continue;
 
-                float ng = gScore[cur] + (diagonal ? 1.4142f : 1f);
-                if (ng >= gScore[n]) continue;
+                float ng = curG + (diagonal ? 1.4142f : 1f);
+                if (seenStamp[n] == searchId && ng >= gScore[n]) continue;
 
+                seenStamp[n] = searchId;
                 gScore[n] = ng;
                 cameFrom[n] = cur;
                 open.Push(n, ng + Heuristic(new Vector2Int(nx, ny), g));
             }
         }
 
-        return NoWaypoints; // fully walled off
+        return NoWaypoints; // should not happen after the region check, kept as a safety net
     }
 
     static float Heuristic(Vector2Int a, Vector2Int b)
@@ -281,32 +338,34 @@ public class PathGrid : MonoBehaviour
         return (dx + dy) + (1.4142f - 2f) * Mathf.Min(dx, dy); // octile distance
     }
 
+    // CHANGED: fills a reused list instead of allocating a new one per search.
     List<Vector2> Reconstruct(int goal)
     {
-        List<Vector2> pts = new List<Vector2>();
+        rawPath.Clear();
         for (int c = goal; c != -1; c = cameFrom[c])
-            pts.Add(CellCenter(c % width, c / width));
-        pts.Reverse();
-        return pts;
+            rawPath.Add(CellCenter(c % width, c / width));
+        rawPath.Reverse();
+        return rawPath;
     }
 
     // Greedy string-pulling: skip every point we can already see past, so troops don't zig-zag along the grid.
+    // CHANGED: reuses smoothPath; only the final array that gets handed out is allocated.
     Vector2[] Smooth(List<Vector2> raw, Vector2 from, Vector2 to, BlockType mask)
     {
         raw[0] = from;
         raw[raw.Count - 1] = to;
 
-        List<Vector2> result = new List<Vector2>();
+        smoothPath.Clear();
 
         int i = 0;
         while (i < raw.Count - 1)
         {
             int j = raw.Count - 1;
             while (j > i + 1 && !LineClear(raw[i], raw[j], mask)) j--;
-            if (j < raw.Count - 1) result.Add(raw[j]);
+            if (j < raw.Count - 1) smoothPath.Add(raw[j]);
             i = j;
         }
-        return result.ToArray();
+        return smoothPath.Count == 0 ? NoWaypoints : smoothPath.ToArray();
     }
 
     // ---------- grid helpers ----------
@@ -316,6 +375,15 @@ public class PathGrid : MonoBehaviour
         return new Vector2Int(
             Mathf.FloorToInt((p.x - origin.x) / cellSize),
             Mathf.FloorToInt((p.y - origin.y) / cellSize));
+    }
+
+    // NEW: cell index clamped inside the grid, only used to build cache keys.
+    int ClampedCellIndex(Vector2 p)
+    {
+        Vector2Int c = WorldToCell(p);
+        int x = Mathf.Clamp(c.x, 0, width - 1);
+        int y = Mathf.Clamp(c.y, 0, height - 1);
+        return y * width + x;
     }
 
     Vector2 CellCenter(int x, int y)
@@ -378,27 +446,35 @@ public class PathGrid : MonoBehaviour
         return false;
     }
 
-    //for ai 
-    public float GetPathDistance(Vector2 from, Vector2 to, BlockType mask)
+    // NEW: one length helper for both GetPathDistance overloads. An empty waypoint list
+    // naturally gives the straight-line distance.
+    static float PathLength(Vector2 from, Vector2[] waypoints, Vector2 to)
     {
-        Vector2[] waypoints = GetPathTo(from, to, mask);
-
-        // Straight path
-        if (waypoints.Length == 0)
-            return Vector2.Distance(from, to);
-
         float distance = 0f;
         Vector2 current = from;
-
-        foreach (Vector2 point in waypoints)
+        for (int i = 0; i < waypoints.Length; i++)
         {
-            distance += Vector2.Distance(current, point);
-            current = point;
+            distance += Vector2.Distance(current, waypoints[i]);
+            current = waypoints[i];
         }
+        return distance + Vector2.Distance(current, to);
+    }
 
-        distance += Vector2.Distance(current, to);
+    // for ai
+    // CHANGED: was uncached (GetPathTo). The AI asks about the same territory pairs over and over,
+    // so it now goes through the cache.
+    public float GetPathDistance(Vector2 from, Vector2 to, BlockType mask)
+    {
+        return PathLength(from, GetCachedPath(from, to, mask), to);
+    }
 
-        return distance;
+    // NEW: editor-only (the call is stripped from builds). Turn on "Log Unreachable" on the PathGrid
+    // to see every time troops are being sent in a straight line because no path exists.
+    [System.Diagnostics.Conditional("UNITY_EDITOR")]
+    void LogUnreachable(Vector2 from, Vector2 to, BlockType mask)
+    {
+        if (logUnreachable)
+            Debug.LogWarning("PathGrid: no path " + from + " -> " + to + " (mask " + mask + "), troops will walk straight.");
     }
 
     // ---------- debug ----------
