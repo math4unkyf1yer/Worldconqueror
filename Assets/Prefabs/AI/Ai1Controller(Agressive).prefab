@@ -51,7 +51,7 @@ MonoBehaviour:
     Range: 4.5
     inRangeButFar: 2.5
     playerTargetBonus: 1.5
-    decisionInterval: 2.5
+    decisionInterval: 2.3
     minimumToAdvantage: 1
     rivalAiBonus: 1
     defensiveTroopThreshold: 5

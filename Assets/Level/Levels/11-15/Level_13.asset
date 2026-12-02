@@ -215,13 +215,13 @@ MonoBehaviour:
     levelDifficulty: 2
   populatedItem:
   - sprite: {fileID: 21300000, guid: a366836862f65e04da25deec629d3348, type: 3}
-    radius: 0.25
+    radius: 0.21
     maxCount: 100
     scaleX: 0.35
     scaleY: 0.6
     block: 1
   - sprite: {fileID: 21300000, guid: 35892777aca14f2498962d3c2a99b4ae, type: 3}
-    radius: 0.26
+    radius: 0.21
     maxCount: 70
     scaleX: 0.35
     scaleY: 0.6
