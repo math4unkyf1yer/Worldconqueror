@@ -112,7 +112,6 @@ public class Cost : MonoBehaviour
     {
         if (territoryMode.TryUpgrade(slot))
         {
-            Menu.Instance.SetText();
             territoryMode.RefreshTexts();
             assignLevelScript.audioManager.PlayButtonCoinSound();
         }

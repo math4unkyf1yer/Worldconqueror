@@ -15,6 +15,9 @@ public class SaveData
     public int fireItems;
     public int duplicationItems;
     public bool itemUnlock;
+    public string day;
+    public List<ItemPurchaseData> itemPurchaseDatas = new List<ItemPurchaseData>();
+
 
     public List<float> positionYLevel = new List<float>();
 

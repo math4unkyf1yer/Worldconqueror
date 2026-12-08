@@ -96,7 +96,7 @@ public class LevelInfoUI : MonoBehaviour
             hazardText.text = builderZone.ToString();
         }
 
-            int showLevel = levelData.levelIndex + 1;
+        int showLevel = levelData.levelIndex;
 
         territoriesText.text = builderTerritory.ToString();
         coinText.text = "Coin: " + levelData.coinReward.ToString();

@@ -100,7 +100,7 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
 
         if (amountOfTroops >= cap || GameState.TutorialActive) return;
         //increase the number of troops
-        amountOfTroops += 1;
+        amountOfTroops = Mathf.Floor(amountOfTroops) + 1;
         UpdateTroopDisplay();
     }
 
@@ -156,8 +156,7 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
 
     void UpdateTroopDisplay()
     {
-        amountOfTroops = Mathf.Floor(amountOfTroops);
-        amountText.text = amountOfTroops.ToString();
+        amountText.text = amountOfTroops.ToString("0.#");
     }
 
     float ProductionRate()
@@ -182,7 +181,7 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
         {
             //needs a few fix take production rate ofneutral and different for each territory
             neutralStats = neutralStats.WithTier(-10, -10, -10, unitType);
-            terretoryData = terretoryData.TerritoryTier(-19, -10, -1, territoryType);
+            terretoryData = terretoryData.TerritoryTier(-14, -10, -1, territoryType);
             StandardProductionRate = terretoryData.productionRate;
         }
         auraField.SetRadius(terretoryData.radiusSize, owner, terretoryData.Type);
@@ -254,7 +253,6 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
     }
 
     // ---------- reachability ----------
-
     // Block mask for the troops this territory sends out (same rule StartSpawn always used).
     BlockType GetBlockMask()
     {
@@ -264,7 +262,6 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
     /// <summary>
     /// Can troops from this territory reach 'target'? Cheap (cached region lookup),
     /// so it is safe to call every frame while dragging and from the AI.
-    /// </summary>
     public bool CanSendTo(TerretoryController target)
     {
         if (target == null || target == this) return false;
@@ -394,7 +391,7 @@ public class TerretoryController : MonoBehaviour, IPointerDownHandler, IDragHand
     }
     IEnumerator SpawnTroops(Transform targetPosition, int targetIndex)
     {
-        float troopsSave = amountOfTroops;
+        float troopsSave = Mathf.FloorToInt(amountOfTroops);
         amountOfTroops = 0;
         amountText.text = amountOfTroops.ToString();
         int spawned = 0;

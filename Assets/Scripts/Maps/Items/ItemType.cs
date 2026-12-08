@@ -4,8 +4,8 @@ using UnityEngine;
 
 public enum ItemType
 {
-    Slow,
     Speed,
+    Slow,
     FireStorm,
     Duplicate
 }

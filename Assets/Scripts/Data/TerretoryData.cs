@@ -84,10 +84,14 @@ public class TerretoryData
 
         }
 
-        //need fix increase by 10 percent
-        float baseProduction = productionRate * (1f + tProduction * -0.05f);
-        int baseCapacity = Mathf.RoundToInt(maxCapacity * (1f + tCapacity * 0.05f));
-        float baseSize = radiusSize * (1f + tRadius * 0.05f);
+        //want to make the increase much less after tier 5
+
+        float baseProduction = CalculatePercentageUpgrade(productionRate, tierProduction, true);
+
+        int baseCapacity = CalculateValueUpgrade(maxCapacity, tierCapacity,2,1);
+
+        float baseSize = CalculatePercentageUpgrade(radiusSize, tierRadius);
+
 
         //assign value base on the type that it starts with 
         return new TerretoryData
@@ -104,5 +108,58 @@ public class TerretoryData
             radiusEffect = radiusEffect,
             effectDescription = effectDescription
         };
+    }
+
+    private int CalculateValueUpgrade(int baseValue,int tier, int increaseaAmount,int secoundIncreaseAmount)
+    {
+        int value = baseValue;
+
+        if (tier < 0)
+        {
+            int neutralTier = Mathf.Abs(tier);
+
+            for (int i = 0; i < neutralTier; i++)
+            {
+                int amount = i >= 3 ? secoundIncreaseAmount : increaseaAmount;
+                value -= amount;
+            }
+
+            return value;
+        }
+
+        for (int i = 1; i < tier; i++)
+        {
+            int amount = i >= 4 ? secoundIncreaseAmount : increaseaAmount;
+
+            value += increaseaAmount;
+        }
+
+        return value;
+    }
+    private float CalculatePercentageUpgrade(float baseValue, int tier, bool reverse = false)
+    {
+        float value = baseValue;
+
+        //for neutral territories 
+        if (tier < 0)
+        {
+            int neutralTier = Mathf.Abs(tier);
+
+            for (int i = 0; i < neutralTier; i++)
+            {
+                value *= reverse ? 1.05f : 0.95f; // 5% slower per neutral tier
+            }
+
+            return value;
+        }
+
+        for (int i = 1; i < tier; i++)
+        {
+            float percentage = i >= 4 ? 0.015f : 0.05f;
+
+            value *= reverse ? 1f - percentage : 1f + percentage;
+        }
+
+        return value;
     }
 }

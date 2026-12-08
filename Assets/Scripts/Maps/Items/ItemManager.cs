@@ -1,7 +1,25 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using TMPro;
+using Unity.Burst.CompilerServices;
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
+
+[System.Serializable]
+public class ItemPurchaseData
+{
+    public ItemType type;
+    public int purchases;
+
+    public ItemPurchaseData(ItemType type, int purchases)
+    {
+        this.type = type;
+        this.purchases = purchases;
+    }
+}
 
 public class ItemManager : MonoBehaviour
 {
@@ -15,6 +33,17 @@ public class ItemManager : MonoBehaviour
     Vector3 positionZone;
     HazardController hazardController;
 
+    public TextMeshProUGUI[] coinText;
+    public Image[] currencyImage;
+    public Sprite diamonds;
+
+    //use for daily purchase of items
+    public string lastPurchaseDate;
+    [SerializeField] private int dailyCoinLimit = 1;
+    [SerializeField] private int coinPrice = 30;
+    [SerializeField] private int diamondPrice = 10;
+    private Dictionary<ItemType, int> dailyCoinPurchases = new Dictionary<ItemType, int>();
+
     public int speedAmount { get; private set; } = 3;
     public int slowAmount { get; private set; } = 3;
     public int fireAmount { get; private set; } = 3;
@@ -23,7 +52,19 @@ public class ItemManager : MonoBehaviour
     //all items to drag, the manager shouild have it 
     public ItemDrag[] itemDrags;
 
+    private AssignLevel gameManager;
+
     public event System.Action OnDragEvent;
+
+    //my start call from load
+    public void SetUp(string day)
+    {
+        lastPurchaseDate = day;
+        gameManager = GetComponent<AssignLevel>();
+        //happens once when logging in the game 
+        CheckDailyReset();
+    }
+
 
     public void PlaceItem(ItemType type,float radius,Vector3 position)
     {
@@ -138,19 +179,54 @@ public class ItemManager : MonoBehaviour
         return 0;
     }
 
-    public int GetItemPrice(ItemType type)
+    //pass coin or diamound
+    public int GetItemPrice(ItemType type, int currency)
     {
-        switch (type)
-        {
-            case ItemType.Speed: return 10;
-            case ItemType.Slow: return 10;
-            case ItemType.FireStorm: return 10;
-            case ItemType.Duplicate: return 10;
-        }
+        string cur = currency == 0 ? "Coin: " : "Diamond: ";
+    int curAmount = currency == 0 ? coinPrice : diamondPrice;
 
-        return 0;
+    int index = (int)type;
+
+    coinText[index].text = cur + curAmount;
+
+    // Only change the sprite when using diamonds.
+    if (currency == 1)
+    {
+        currencyImage[index].sprite = diamonds;
     }
 
+    return curAmount;
+    }
+    private void CheckDailyReset()
+    {
+        string today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        Debug.Log(lastPurchaseDate);
+
+        if (lastPurchaseDate != today)
+        {
+            dailyCoinPurchases.Clear();
+            //Set the items (coins or no coin)
+            foreach (ItemType type in Enum.GetValues(typeof(ItemType)))
+            {
+                dailyCoinPurchases.Add(type, 0);
+                GetItemPrice(type, dailyCoinPurchases[type]);
+            }
+        }
+        else
+        {
+            foreach (ItemType type in Enum.GetValues(typeof(ItemType)))
+            {
+                if (!dailyCoinPurchases.ContainsKey(type))
+                {
+                    dailyCoinPurchases.Add(type, 0);
+                }
+
+                GetItemPrice(type, dailyCoinPurchases[type]);
+            }
+        }
+
+        lastPurchaseDate = today;
+    }
     //Setting Items
     public void SetSpeed(int amount)
     {
@@ -174,12 +250,10 @@ public class ItemManager : MonoBehaviour
     {
         BuyItem(ItemType.Speed);
     }
-
     public void BuySlow()
     {
         BuyItem(ItemType.Slow);
     }
-
     public void BuyFireStorm()
     {
         BuyItem(ItemType.FireStorm);
@@ -191,16 +265,47 @@ public class ItemManager : MonoBehaviour
     }
     public void BuyItem(ItemType type)
     {
-        int price = GetItemPrice(type);
-
-        if (AssignLevel.Instance.GetCoin() >= price)
+        // Make sure the item exists in the dictionary.
+        if (!dailyCoinPurchases.ContainsKey(type))
         {
-            AddItem(type);
+            dailyCoinPurchases.Add(type, 0);
+        }
+
+        int currency = dailyCoinPurchases[type] < dailyCoinLimit ? 0 : 1;
+
+        int price = GetItemPrice(type, currency);
+
+        if (currency == 0)
+        {
+            // Purchase using coins.
+            if (gameManager.GetCoin() < price)
+            {
+                Debug.Log("Not enough coins!");
+                return;
+            }
+
+            gameManager.SetCoin(gameManager.GetCoin() - price);
+
+            // Mark the daily coin purchase as used.
+            dailyCoinPurchases[type]++;
         }
         else
         {
-            Debug.Log("not enought money");
+            // Purchase using diamonds.
+            if (gameManager.GetDiamond() < price)
+            {
+                Debug.Log("Not enough diamonds!");
+                return;
+            }
+
+            gameManager.SetDiamonds(gameManager.GetDiamond() - price);
         }
+
+        // Give the item after successful payment.
+        AddItem(type);
+
+        // Update the displayed price.
+        GetItemPrice(type, dailyCoinPurchases[type] >= dailyCoinLimit ? 1 : 0);
     }
     public void AddItem(ItemType type)
     {
@@ -225,6 +330,28 @@ public class ItemManager : MonoBehaviour
                 duplicationAmount ++;
                 Debug.Log(duplicationAmount);
                 break;
+        }
+    }
+
+    //for the saving and loading of items
+    public List<ItemPurchaseData> GetPurchaseSaveData()
+    {
+        List<ItemPurchaseData> saveData = new List<ItemPurchaseData>();
+
+        foreach (var item in dailyCoinPurchases)
+        {
+            saveData.Add(new ItemPurchaseData(item.Key, item.Value));
+        }
+
+        return saveData;
+    }
+    public void LoadPurchaseData(List<ItemPurchaseData> saveData)
+    {
+        dailyCoinPurchases.Clear();
+
+        foreach (ItemPurchaseData item in saveData)
+        {
+            dailyCoinPurchases[item.type] = item.purchases;
         }
     }
 }

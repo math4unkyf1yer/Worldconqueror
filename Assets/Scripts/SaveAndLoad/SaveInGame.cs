@@ -35,7 +35,6 @@ public class SaveInGame : MonoBehaviour
     {
         SaveData data = new SaveData();
 
-
         data.coins = asssignLevelScript.GetCoin();
         data.level = asssignLevelScript.levelCount;
 
@@ -95,6 +94,8 @@ public class SaveInGame : MonoBehaviour
             data.fastItems = itemsManager.speedAmount;
             data.fireItems = itemsManager.fireAmount;
             data.duplicationItems = itemsManager.duplicationAmount;
+            data.day = itemsManager.lastPurchaseDate;
+            data.itemPurchaseDatas = itemsManager.GetPurchaseSaveData();
         }
 
         SaveSystem.Save(data);
@@ -176,6 +177,8 @@ public class SaveInGame : MonoBehaviour
             itemsManager.SetSlow(data.slowItems);
             itemsManager.SetFire(data.fireItems);
             itemsManager.SetDuplication(data.duplicationItems);
+            itemsManager.LoadPurchaseData(data.itemPurchaseDatas);
+            itemsManager.SetUp(data.day);
         }
 
 
@@ -188,4 +191,5 @@ public class SaveInGame : MonoBehaviour
     {
         SaveSystem.ClearSave();
     }
+
 }

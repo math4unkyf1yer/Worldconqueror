@@ -69,6 +69,7 @@ public class Menu : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
             QuitGame();
+
     }
 
     // ---------------------------------------------------------

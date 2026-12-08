@@ -4071,7 +4071,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lockImage: {fileID: 1070470441}
   controller: {fileID: 419349729}
-  unlockedLevel: 9
+  unlockedLevel: 19
   whichButton: RangerTroops
   butHovering: {fileID: 202740419}
   isUnlocked: 0
@@ -4431,7 +4431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lockImage: {fileID: 421009210}
   controller: {fileID: 419349729}
-  unlockedLevel: 8
+  unlockedLevel: 15
   whichButton: MageTroops
   butHovering: {fileID: 214457438}
   isUnlocked: 0
@@ -4988,7 +4988,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -0.43}
+  m_AnchoredPosition: {x: 0, y: 0.05999875}
   m_SizeDelta: {x: 20, y: 2.23977}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &230850597
@@ -14808,7 +14808,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   lockImage: {fileID: 1907019455}
   controller: {fileID: 419349729}
-  unlockedLevel: 7
+  unlockedLevel: 10
   whichButton: DwarfTroops
   butHovering: {fileID: 643327431}
   isUnlocked: 0
@@ -18121,7 +18121,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -2.03}
+  m_AnchoredPosition: {x: 0, y: -1.54}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &746312652
@@ -25974,7 +25974,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 10be3641e0b4b59409799db97b69dd7e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -26445,6 +26445,7 @@ MonoBehaviour:
     fireItems: 0
     duplicationItems: 0
     itemUnlock: 0
+    day: 
     positionYLevel: []
     unlockedAssassin: 0
     unlockedDwarfs: 0
@@ -26628,6 +26629,21 @@ MonoBehaviour:
   hazard: {fileID: 6840743546077665726, guid: 9ccd57bbd53b1a544a6e0497d8e86348, type: 3}
   fireStorm: {fileID: 5573243252069439686, guid: 26dc0921bee4a7b4cb424fbbdcf55f46, type: 3}
   Dupli: {fileID: 2030591052769321815, guid: a7f135830edd13a48a1bcd1a7dad8ee6, type: 3}
+  coinText:
+  - {fileID: 1490014695}
+  - {fileID: 1716453674}
+  - {fileID: 174781152}
+  - {fileID: 550886459}
+  currencyImage:
+  - {fileID: 475807040}
+  - {fileID: 851901277}
+  - {fileID: 386426760}
+  - {fileID: 1449583105}
+  diamonds: {fileID: 21300000, guid: 5e749da12980aa448b423ae87c016416, type: 3}
+  lastPurchaseDate: 
+  dailyCoinLimit: 1
+  coinPrice: 30
+  diamondPrice: 10
   itemDrags: []
 --- !u!1 &1130033766
 GameObject:

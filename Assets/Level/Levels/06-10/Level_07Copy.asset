@@ -166,6 +166,6 @@ MonoBehaviour:
     scaleX: 2.6
     scaleY: 2
     block: -1
-  coinReward: 20
+  coinReward: 60
   Cost: 1
   ads: 0

@@ -25,7 +25,7 @@ public class AssignLevel : MonoBehaviour
     public bool itemManagerUnlock = false;
 
     public int levelCount = 0;
-    private int coin = 20;
+    private int coin = 0;
     private int Diamonds = 0;
     int territroyCount;
     int hazardCount;
@@ -131,6 +131,7 @@ public class AssignLevel : MonoBehaviour
         {
             levelCount++;
             coin += amountGain;
+            SetCoin(coin);
             LevelUI.Instance.UpdateMap();
         }
     }
@@ -158,7 +159,7 @@ public class AssignLevel : MonoBehaviour
         if (coin < stats.cost[whichUpgrade])
             return false;
 
-        coin -= stats.cost[whichUpgrade];
+        SetCoin(coin - stats.cost[whichUpgrade]);
 
         switch (whichUpgrade)
         {
@@ -177,7 +178,7 @@ public class AssignLevel : MonoBehaviour
         if (coin < stats.cost[whichUpgrade])
             return false;
 
-        coin -= stats.cost[whichUpgrade];
+        SetCoin(coin - stats.cost[whichUpgrade]);
 
         switch (whichUpgrade)
         {
@@ -196,6 +197,8 @@ public class AssignLevel : MonoBehaviour
     {
         int baseCost = 15;
         float growth = 1.4f;
+
+        //for greater upgrade amount lower
 
         if(stats != null)
         {
@@ -230,6 +233,7 @@ public class AssignLevel : MonoBehaviour
     public void SetCoin(int coinCl)
     {
         coin = coinCl;
+        Menu.Instance.SetText();
     }
 
     public int GetDiamond()
@@ -239,6 +243,7 @@ public class AssignLevel : MonoBehaviour
     public void SetDiamonds(int diamondCl)
     {
         Diamonds = diamondCl;
+        Menu.Instance.SetText();
     }
 
 
