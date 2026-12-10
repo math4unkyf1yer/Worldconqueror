@@ -342,6 +342,10 @@ public class Menu : MonoBehaviour
 
     public void CustomGamePageOpen()
     {
+        if (!buttonLock.unlockCustomGame)
+        {
+            return;
+        }
         ShowPage(customGamePage);
     }
     public void CustomGameClose()

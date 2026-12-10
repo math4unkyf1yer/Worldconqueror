@@ -300,4 +300,8 @@ public class MapGenerator : MonoBehaviour
         LoadScreen.Instance.LoadScene(0);
     }
 
+    public void LeaveGame()
+    {
+        LoadScreen.Instance.LoadScene(0);
+    }
 }

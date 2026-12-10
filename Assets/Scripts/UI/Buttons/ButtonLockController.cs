@@ -10,6 +10,8 @@ public class ButtonLockController : MonoBehaviour
     public bool unlockTerritoryUpgrades { get; private set; } = false;
     public bool unlockShop { get; private set; } = false;
 
+    public bool unlockCustomGame { get; private set; } = false;
+
     public bool unlockAssassinUpgrades {  get; private set; } = false;
     public bool unlockDwarfUpgrades { get; private set; } = false;
     public bool unlockMageUpgrades { get; private set; } = false;
@@ -25,6 +27,7 @@ public class ButtonLockController : MonoBehaviour
     [SerializeField] GameObject upgradeTerritoryTutorial;
     [SerializeField] GameObject upgradeTerritoryTutorialpt2;
     [SerializeField] GameObject upgradeShopTutorial;
+    [SerializeField] GameObject customPageTutorial;
 
     string WhichTutorialOpen;
 
@@ -83,6 +86,8 @@ public class ButtonLockController : MonoBehaviour
                 SetFort(); break;
             case "Shop":
                 SetShop(); break;
+            case "CustomPage":
+                SetCustomPage(); break;
                 
         }
     }
@@ -137,6 +142,16 @@ public class ButtonLockController : MonoBehaviour
         unlockShop = true;
 
         tutorial.RegisterPage(WhichTutorialOpen, upgradeShopTutorial);
+
+        tutorial.OpenTutorial(WhichTutorialOpen);
+    }
+
+    private void SetCustomPage()
+    {
+        WhichTutorialOpen = "CustomPage";
+        unlockCustomGame = true;
+
+        tutorial.RegisterPage(WhichTutorialOpen, customPageTutorial);
 
         tutorial.OpenTutorial(WhichTutorialOpen);
     }

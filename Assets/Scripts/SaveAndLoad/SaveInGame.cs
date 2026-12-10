@@ -30,6 +30,20 @@ public class SaveInGame : MonoBehaviour
             Clear();
         }
     }
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus)
+        {
+            SaveGame();
+            Debug.Log("Game automatically saved!");
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        SaveGame();
+        Debug.Log("Game saved on application quit!");
+    }
 
     public void SaveGame()
     {
