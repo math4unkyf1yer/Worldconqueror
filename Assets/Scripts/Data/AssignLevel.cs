@@ -370,9 +370,14 @@ public class AssignLevel : MonoBehaviour
                 while (usedTerritories.Contains(index));
 
                 usedTerritories.Add(index);
-                zone.intensity = 0.5f;
+                zone.intensity = 0.8f;
                 // Randomize hazard type
-                zone.Type = (HazardType)Random.Range(0, System.Enum.GetValues(typeof(HazardType)).Length);
+                zone.Type = (HazardType)Random.Range(0,  System.Enum.GetValues(typeof(HazardType)).Length);
+
+                float zoneX = Random.Range(-5f,5f);
+                float zoneY = Random.Range(-3f, 3f);
+
+                zone.Position = new Vector2(zoneX, zoneY);
 
                 customData.Zones.Add(zone);
             }

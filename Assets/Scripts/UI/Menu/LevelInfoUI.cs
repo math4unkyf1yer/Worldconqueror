@@ -23,6 +23,7 @@ public class LevelInfoUI : MonoBehaviour
     [SerializeField] private Sprite[] levelSprites;
 
     [SerializeField] private Color[] colorsHolder;
+    AssignLevel gameManager;
     public void ShowData(LevelData levelData)
     {
         if(objectList.Count > 0)
@@ -96,7 +97,8 @@ public class LevelInfoUI : MonoBehaviour
             hazardText.text = builderZone.ToString();
         }
 
-        int showLevel = levelData.levelIndex;
+        if(gameManager == null) { gameManager = AssignLevel.Instance; }
+        int showLevel = gameManager.levelCount + 1;
 
         territoriesText.text = builderTerritory.ToString();
         coinText.text = "Coin: " + levelData.coinReward.ToString();
