@@ -233,4 +233,4 @@ MonoBehaviour:
     block: 1
   coinReward: 85
   Cost: 1
-  ads: 0
+  ads: 1

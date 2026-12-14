@@ -127,7 +127,7 @@ public class TerretoryData
             return value;
         }
 
-        for (int i = 1; i < tier; i++)
+        for (int i = 0; i < tier; i++)
         {
             int amount = i >= 4 ? secoundIncreaseAmount : increaseaAmount;
 
@@ -153,7 +153,7 @@ public class TerretoryData
             return value;
         }
 
-        for (int i = 1; i < tier; i++)
+        for (int i = 0; i < tier; i++)
         {
             float percentage = i >= 4 ? 0.015f : 0.05f;
 

@@ -346,6 +346,7 @@ public class Menu : MonoBehaviour
         {
             return;
         }
+        buttonLock.CloseTutorial();
         ShowPage(customGamePage);
     }
     public void CustomGameClose()

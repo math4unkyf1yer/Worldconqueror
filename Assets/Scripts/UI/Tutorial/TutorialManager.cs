@@ -29,6 +29,7 @@ public class TutorialManager : MonoBehaviour
         tutorials["UpgradeTroop"] = new TutorialSequence();
         tutorials["ItemUpgrade"] = new TutorialSequence();
         tutorials["Shop"] = new TutorialSequence();
+        tutorials["CustomPage"] = new TutorialSequence();
     }
 
     public void RegisterPage(string tutoID,GameObject page)
